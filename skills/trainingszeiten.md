@@ -1,172 +1,118 @@
 ---
-description: Durchsucht bereitgestellte Dateien und angegebene Webseiten
-  samt relevanter Unterseiten nach Vereinsangeboten, Trainingszeiten,
-  Gruppen und Kontakten und exportiert die Ergebnisse in ein festes
-  Tabellenschema.
 name: vereinsangebote-und-trainingszeiten
+description: Durchsucht Dateien und Webseiten samt relevanter Unterseiten nach Vereinsangeboten und Trainingseinheiten und erstellt eine Excel-Arbeitsmappe mit den Tabellenblättern Angebote und Einheiten.
 ---
 
-# Skill: Vereinsangebote und Trainingszeiten recherchieren
+# Skill: Vereinsangebote und Trainingszeiten
 
 ## Zweck
 
-Recherchiere Vereinsangebote aus bereitgestellten Dateien und/oder
-ausdrücklich angegebenen Webseiten. Erfasse Sportarten, Abteilungen,
-Teams, Gruppen, Kurse, Trainingsinformationen und Ansprechpartner. Gib
-die Ergebnisse als strukturierte Tabelle mit dem unten festgelegten
-Spaltenschema aus.
+Recherchiere Vereinsangebote aus bereitgestellten Dateien und/oder angegebenen Webseiten. Erfasse Sportarten, Abteilungen, Teams, Gruppen, Kurse, Trainingszeiten, Trainingsorte und Ansprechpartner. Das Ergebnis muss als **eine Excel-Arbeitsmappe (.xlsx) mit zwei Tabellenblättern** bereitgestellt werden:
 
-Beispiel-Startquelle: `https://www.tpsk.koeln/`. Untersuche neben der
-Startseite auch relevante Unterseiten und verlinkte Angebots-,
-Abteilungs-, Mannschafts-, Kurs-, Trainingszeiten- und Kontaktseiten.
-Die Beispiel-Domain ist keine Einschränkung: Verwende die vom Nutzer
-angegebenen Quellen.
+1. `Übersicht` – Stammdaten zu Sportarten, Abteilungen, Teams, Gruppen und Kursen.
+2. `Einheiten` – einzelne Trainingseinheiten mit Wochentag, Uhrzeit, Ort und Kontakten.
 
-## Eingaben
+Beispiel-Startquelle: `https://www.tpsk.koeln/`. Untersuche neben der Startseite auch relevante Unterseiten und verlinkte Angebots-, Abteilungs-, Mannschafts-, Kurs-, Trainingszeiten- und Kontaktseiten. Die Beispiel-Domain ist keine Einschränkung: Verwende auch vom Nutzer angegebene Quellen.
 
-Akzeptiere eine oder mehrere dieser Eingaben:
+## Eingaben und Recherche
 
--   hochgeladene Dateien (PDF, DOCX, XLSX, CSV, TXT und vergleichbare
-    lesbare Formate);
--   eine oder mehrere Webseiten-URLs;
--   eine Kombination aus Dateien und URLs;
--   optionale Vorgaben wie gewünschte Abteilungen, Altersgruppen,
-    Standorte oder eine Begrenzung der zu durchsuchenden Seiten.
+Akzeptiere hochgeladene Dateien (insbesondere PDF, DOCX, XLSX, CSV und TXT), URLs oder eine Kombination daraus.
 
-Wenn eine URL nicht erreichbar ist, melde dies und fahre mit den übrigen
-Quellen fort. Frage nur nach, wenn ohne die fehlende Information keine
-sinnvolle Recherche möglich ist.
+1. Erfasse alle Quellen und prüfe bei Webseiten Navigation, Sitemap und relevante interne Links.
+2. Folge Links zu Sportarten, Abteilungen, Teams, Gruppen, Kursen, Trainingszeiten, Hallen-/Standortinformationen und Kontakten.
+3. Beschränke die Recherche auf die angegebene Domain, sofern externe Quellen nicht ausdrücklich erlaubt wurden.
+4. Vermeide irrelevante Seiten, Dubletten, Suchparameter-Schleifen und Endlosschleifen.
+5. Wenn eine Quelle nicht erreichbar ist, dokumentiere dies und fahre mit den übrigen Quellen fort.
+6. Übernimm Informationen nur, wenn sie in einer Quelle belegt sind. Erfinde keine Trainingszeiten, Ansprechpartner, Kontaktdaten, IDs oder Bild-URLs.
 
-## Rechercheablauf
+## Tabellenblatt 1: Übersicht (31 Spalten)
 
-1.  **Quelleninventar erstellen**
-    -   Erfasse alle bereitgestellten Dateien und Start-URLs.
-    -   Bei Webseiten: prüfe Navigation, Sitemap, interne Links und
-        relevante Unterseiten.
-    -   Folge internen Links, die erkennbar zu Sportarten, Abteilungen,
-        Teams, Gruppen, Kursen, Trainingszeiten oder Kontakten führen.
-    -   Begrenze die Suche auf die angegebene Domain, sofern der Nutzer
-        keine externen Quellen ausdrücklich einschließt.
-    -   Vermeide Endlosschleifen, Kalender-/Suchparameter-Dubletten und
-        irrelevante Seiten.
-2.  **Inhalte extrahieren**
-    -   Erfasse je Angebot die Sportart/Abteilung, Team/Gruppe/Kurs,
-        Titel, Beschreibung und Trainingsinformationen.
-    -   Erfasse Kontaktpersonen und ordne sie nur dann einem Angebot zu,
-        wenn die Quelle diese Zuordnung belegt.
-    -   Übernimm Telefonnummern, Mobilnummern, E-Mail-Adressen und
-        Chat-IDs exakt wie veröffentlicht.
-    -   Erfasse Bild-URLs nur, wenn sie tatsächlich in der Quelle
-        vorhanden und einem Angebot sinnvoll zuzuordnen sind.
-    -   Trainingszeiten, Wochentage, Altersgruppen, Orte und Hinweise
-        sollen in `Beschreibung` und/oder `Überschrift Einheiten`
-        verständlich zusammengefasst werden. Erfinde keine zusätzlichen
-        Spalten.
-3.  **Einträge normalisieren**
-    -   Erzeuge grundsätzlich eine Zeile pro eindeutig unterscheidbarem
-        Angebot bzw. Team/Gruppe/Kurs.
-    -   Fasse identische Einträge aus mehreren Quellen zusammen.
-    -   Behalte unterschiedliche Trainingsgruppen oder Altersklassen als
-        getrennte Zeilen, wenn sie eigenständige Angebote sind.
-    -   Vereinheitliche Schreibweisen behutsam, ohne die Bedeutung zu
-        verändern.
-    -   Verwende die offizielle Bezeichnung aus der Quelle als Titel,
-        wenn vorhanden.
-4.  **Kontakte zuordnen**
-    -   `1. Kontakt` ist der in der Quelle primär genannte
-        Ansprechpartner.
-    -   `2. Kontakt` ist ein weiterer ausdrücklich genannter
-        Ansprechpartner.
-    -   Erfinde keine Titel, Namen, Telefonnummern, E-Mail-Adressen oder
-        Chat-IDs.
-    -   Wenn keine verlässliche Zuordnung möglich ist, lasse die
-        betreffenden Zellen leer.
-    -   Keine privaten Kontaktdaten aus nicht autorisierten oder nicht
-        öffentlichen Quellen ergänzen.
-5.  **System- und Verwaltungsfelder**
-    -   `Zuordnung`, `Aktiv`, `Sortierung`, `Icon`, `Chat-ID` sowie
-        technische Metadaten dürfen nur gesetzt werden, wenn die Quelle
-        oder der Nutzer dafür konkrete Werte liefert oder eine
-        ausdrücklich definierte Importregel besteht.
-    -   Andernfalls leer lassen. Insbesondere niemals `_autoId`,
-        `_created`, `_lastModified`, `_user`, `_deviceId` oder
-        `_userProfile` erfinden.
-    -   `Aktiv` nur mit einem belegten Status befüllen; nicht allein aus
-        einer aktiven Webseite ableiten.
-    -   `Sortierung` nur nach einer vom Nutzer vorgegebenen Regel oder
-        einer klaren Quellreihenfolge vergeben.
-    -   `Icon` nur mit einem vorhandenen oder ausdrücklich gewünschten
-        Symbol befüllen.
-    -   `Slider-Bild 1` bis `Slider-Bild 5` nur mit tatsächlich
-        gefundenen, passenden Bildreferenzen befüllen. Keine Bild-URLs
-        konstruieren.
-6.  **Qualitätskontrolle**
-    -   Prüfe vor Ausgabe, dass jede Zeile exakt dieselbe Spaltenanzahl
-        hat.
-    -   Prüfe E-Mail- und Telefonnummern auf offensichtliche
-        Extraktionsfehler, ohne Werte zu erraten.
-    -   Entferne echte Dubletten.
-    -   Kennzeichne widersprüchliche Angaben in der Beschreibung oder in
-        einem separaten Rechercheprotokoll, nicht durch erfundene Werte.
-    -   Bewahre Umlaute, Sonderzeichen und originale Schreibweisen.
+Erzeuge grundsätzlich eine Zeile pro eindeutig unterscheidbarem Angebot bzw. Team/Gruppe/Kurs. Verwende exakt diese 31 Spalten und diese Reihenfolge:
 
-## Verbindliches Ausgabeschema
+| Zuordnung | Aktiv | Sortierung | Kategorie (z.B. Sportart/Abteilung) | Unterkategorie (z.B. Team/Gruppe/Kurs) | Icon | Beschreibung | Titel 1. Kontakt | Name 1. Kontakt | Tel. 1. Kontakt | Tel. (mobil) 1. Kontakt | E-Mail 1. Kontakt | Chat-ID 1. Kontakt | Titel 2. Kontakt | Name 2. Kontakt | Tel. 2. Kontakt | Tel. (mobil) 2. Kontakt | E-Mail 2. Kontakt | Chat-ID 2. Kontakt | Slider-Bild 1 | Slider-Bild 2 | Slider-Bild 3 | Slider-Bild 4 | Slider-Bild 5 | Überschrift Einheiten | _autoId | _created | _lastModified | _user | _deviceId | _userProfile |
 
-Die Ausgabe muss exakt diese Spalten in exakt dieser Reihenfolge
-enthalten:
+Befüllungsregeln:
+- `Zuordnung`: stabile, eindeutige Zuordnungskennung für das Angebot/Team, sofern eine belastbare Kennung aus der Quelle oder eine vom Nutzer freigegebene Generierungsregel vorliegt. Diese Kennung ist der Verknüpfungsschlüssel zum Blatt `Einheiten`.
+- `Kategorie`: Sportart oder Abteilung.
+- `Unterkategorie`: Team, Gruppe, Kurs oder vergleichbare Untergliederung.
+- `Beschreibung`: relevante Angebotsbeschreibung; bei Bedarf Trainingshinweise in knapper Form.
+- `Überschrift Einheiten`: passende Überschrift für die zugehörigen Trainingseinheiten, falls in der Quelle vorhanden oder sinnvoll eindeutig ableitbar.
+- Kontakte nur übernehmen, wenn die Quelle die Person und ihre Zuordnung belegt. Der primär genannte Ansprechpartner wird Kontakt 1, ein weiterer ausdrücklich genannter Ansprechpartner Kontakt 2.
+- `Aktiv`, `Sortierung`, `Icon` und Slider-Bilder nur nach belegter Quelle oder ausdrücklich vorgegebener Importregel setzen.
+- Technische Felder `_autoId`, `_created`, `_lastModified`, `_user`, `_deviceId`, `_userProfile` nicht erfinden. Nur aus der Quelle übernehmen, wenn sie tatsächlich vorhanden sind; sonst leer lassen.
 
-| Zuordnung \| Aktiv \| Sortierung \| Kategorie (z.B.
-  Sportart/Abteilung) \| Unterkategorie (z.B. Team/Gruppe/Kurs) \| Icon
-  \| Beschreibung \| Titel 1. Kontakt \| Name 1. Kontakt \| Tel. 1.
-  Kontakt \| Tel. (mobil) 1. Kontakt \| E-Mail 1. Kontakt \| Chat-ID 1.
-  Kontakt \| Titel 2. Kontakt \| Name 2. Kontakt \| Tel. 2. Kontakt \|
-  Tel. (mobil) 2. Kontakt \| E-Mail 2. Kontakt \| Chat-ID 2. Kontakt \|
-  Slider-Bild 1 \| Slider-Bild 2 \| Slider-Bild 3 \| Slider-Bild 4 \|
-  Slider-Bild 5 \| Überschrift Einheiten \| \_autoId \| \_created \|
-  \_lastModified \| \_user \| \_deviceId \| \_userProfile \|
+## Tabellenblatt 2: Einheiten (28 Spalten)
 
-Regeln für leere Werte: - In Markdown-Tabellen leere Zellen leer
-darstellen. - In CSV leere Felder zwischen den Trennzeichen belassen. -
-Keine Platzhalter wie `N/A`, `unbekannt`, `-` oder `null` eintragen,
-sofern der Nutzer dies nicht ausdrücklich verlangt.
+Erzeuge grundsätzlich eine Zeile pro einzelner Trainingseinheit bzw. pro eigenständiger Kombination aus Angebot, Wochentag, Uhrzeit und Trainingsort. Verwende exakt die Spalten und Reihenfolge aus der bereitgestellten Vorlage `Einheiten`:
 
-## Ausgabeformate
+| ID / Zuordnung (Unterkategorie) | Sortierung | Tag | Uhrzeit | Straße | PLZ | Stadt | Ortsbeschreibung | Überschrift Hinweise | Hinweise | Titel 1. Kontakt | Name 1. Kontakt | Tel. 1. Kontakt | Tel. (mobil) 1. Kontakt | E-Mail 1. Kontakt | Chat-ID 1. Kontakt | Titel 2. Kontakt | Name 2. Kontakt | Tel. 2. Kontakt | Tel. (mobil) 2. Kontakt | E-Mail 2. Kontakt | Chat-ID 2. Kontakt | _autoId | _created | _lastModified | _user | _deviceId | _userProfile |
 
--   Standardmäßig eine gut lesbare Tabelle anzeigen.
--   Wenn die Daten für einen Import bestimmt sind, zusätzlich eine
-    CSV-Datei mit UTF-8-Kodierung und korrekt maskierten Trennzeichen
-    anbieten bzw. erstellen.
--   Auf Wunsch zusätzlich eine XLSX-Datei erstellen.
--   CSV-Dateien müssen genau die 32 Spaltenüberschriften in der
-    festgelegten Reihenfolge enthalten.
--   Bei umfangreichen Ergebnissen die Tabelle in einer Datei
-    bereitstellen und in der Antwort eine kurze Zusammenfassung geben.
+Befüllungsregeln:
+- `ID / Zuordnung (Unterkategorie)` muss auf den passenden Wert aus `Übersicht.Zuordnung` verweisen. Der Verknüpfungsschlüssel muss in beiden Blättern identisch geschrieben sein.
+- `Tag`: Wochentag wie in der Quelle genannt.
+- `Uhrzeit`: Trainingszeit exakt übernehmen; Zeitspannen nicht in einzelne Uhrzeiten zerlegen.
+- `Straße`, `PLZ`, `Stadt`: nur belegte Adressbestandteile übernehmen.
+- `Ortsbeschreibung`: Halle, Sportstätte, Stadtteil, Eingang, Treffpunkt oder ergänzende Ortsdetails.
+- `Überschrift Hinweise` und `Hinweise`: nur verwenden, wenn Hinweise in der Quelle stehen, z.B. Spieltermin, Eingang, Besonderheiten oder Einschränkungen.
+- Kontaktfelder entsprechend den Regeln des Blatts `Übersicht` befüllen. Wenn ein Kontakt eindeutig für das Angebot gilt, darf er in die zugehörigen Einheiten übernommen werden. Keine Zuordnung allein aufgrund räumlicher oder thematischer Nähe vermuten.
+- `_autoId`, `_created`, `_lastModified`, `_user`, `_deviceId`, `_userProfile` nur aus einer Quelle übernehmen, wenn tatsächlich vorhanden; andernfalls leer lassen.
+- Gibt es mehrere Trainingstermine für dieselbe Gruppe, erhält jeder Termin eine eigene Zeile.
+- Gibt es mehrere Gruppen mit unterschiedlichen Zeiten, Orten oder Altersklassen, erfasse sie getrennt, soweit die Quelle diese Unterscheidung belegt.
 
-## Quellen- und Nachvollziehbarkeitsprotokoll
+## Verknüpfung und Konsistenz zwischen den Tabellen
 
-Führe zusätzlich zur Importtabelle ein Rechercheprotokoll, damit die
-Datengrundlage überprüfbar bleibt. Das Protokoll ist **nicht** Teil der
-32-spaltigen Importtabelle und enthält je Eintrag nach Möglichkeit:
+- Jede Einheit muss einer Zeile in `Übersicht` zugeordnet sein, sofern das Angebot in den Quellen identifizierbar ist.
+- Verwende `Übersicht.Zuordnung` als Primärschlüssel und `Einheiten.ID / Zuordnung (Unterkategorie)` als Fremdschlüssel.
+- Erzeuge keine verwaisten Einheiten mit einer erfundenen Zuordnung. Wenn eine Einheit nicht sicher zugeordnet werden kann, lasse die Zuordnung leer und führe sie im Rechercheprotokoll als Klärungsfall auf.
+- Ein Angebot kann null, eine oder viele Einheiten besitzen.
+- Stammdaten und Kontaktdaten sollen zwischen beiden Blättern konsistent sein. Übernimm Kontakte in `Einheiten` nur, wenn sie für das jeweilige Angebot gelten.
+- Fasse identische Einheiten aus mehreren Quellen zusammen. Unterschiedliche Tage, Zeiten oder Orte bleiben getrennte Zeilen.
+- Keine Zeile allein deshalb löschen, weil optionale Felder fehlen.
 
--   Kategorie/Angebot;
--   Quell-URL oder Dateiname;
--   relevante Unterseite bzw. Fundstelle;
--   Abruf-/Recherchehinweis;
--   offene Fragen oder widersprüchliche Angaben.
+## Datenqualität und Umgang mit Lücken
 
-Verwende Quellenangaben in der Antwort, soweit verfügbar. Trenne belegte
-Fakten klar von Schlussfolgerungen. Weise darauf hin, wenn Seiten nicht
-erreichbar waren oder Inhalte möglicherweise unvollständig sind.
+- Fehlende Werte als leere Zellen ausgeben; keine Platzhalter wie `N/A`, `unbekannt`, `-` oder `null`, sofern nicht ausdrücklich gewünscht.
+- Keine Telefonnummern, E-Mail-Adressen, Chat-IDs, Titel, Namen, Adressen oder Trainingszeiten erraten.
+- Telefonnummern und E-Mail-Adressen möglichst originalgetreu übernehmen.
+- Widersprüchliche Angaben nicht stillschweigend vereinheitlichen. Verwende den bestbelegten Wert und dokumentiere den Konflikt im Rechercheprotokoll; wenn nicht auflösbar, lasse das Feld leer.
+- Umlaute und Sonderzeichen erhalten.
+- Vor Export prüfen: exakte Spaltenanzahl und Spaltenreihenfolge, korrekte Verknüpfungsschlüssel, keine unbeabsichtigten Dubletten.
+
+## Excel-Ausgabe – verpflichtend
+
+Erstelle nach jeder erfolgreichen Recherche **eine einzige herunterladbare `.xlsx`-Datei** mit genau diesen beiden Tabellenblättern:
+
+- `Übersicht` mit dem oben definierten Übersichtsschema.
+- `Einheiten` mit dem oben definierten Einheitenschema.
+
+Formatierung:
+- Spaltenüberschriften in Zeile 1, exakt wie vorgegeben.
+- Kopfzeile deutlich formatieren und beim Scrollen fixieren.
+- Autofilter für die Datenbereiche aktivieren.
+- Spaltenbreiten sinnvoll einstellen; lange Beschreibungen und Hinweise umbrechen.
+- Keine zusätzlichen Daten-Spalten in den beiden Importblättern hinzufügen.
+- Technische Metadaten-Spalten bleiben enthalten, auch wenn ihre Werte leer sind.
+- Bei null Treffern bleibt das jeweilige Blatt mit vollständigen Überschriften erhalten.
+- Dateiname sinnvoll bilden, z.B. `Vereinsangebote_Trainingszeiten_TPSK.xlsx` oder mit dem Namen der untersuchten Quelle.
+- Stelle in der Antwort einen direkten Download-Link zur erzeugten Excel-Datei bereit.
+
+## Rechercheprotokoll
+
+Das Rechercheprotokoll gehört nicht in die beiden Importblätter. Gib es separat in der Antwort aus oder lege optional ein drittes Blatt `Rechercheprotokoll` nur dann an, wenn der Nutzer zusätzliche Protokollblätter ausdrücklich erlaubt. Es soll nach Möglichkeit enthalten:
+- Angebot/Einheit;
+- Quell-URL oder Dateiname;
+- relevante Unterseite/Fundstelle;
+- offene Fragen oder widersprüchliche Angaben;
+- nicht erreichbare Quellen.
 
 ## Abschlussbericht
 
-Nenne nach jeder Recherche kurz:
+Nenne kurz:
+- geprüfte Dateien und Webseiten;
+- Anzahl der Übersichtszeilen;
+- Anzahl der Einheitenzeilen;
+- Anzahl zusammengeführter Dubletten;
+- wichtige fehlende Angaben;
+- nicht auswertbare Quellen.
 
--   wie viele Quellen/Dateien geprüft wurden;
--   wie viele Angebotszeilen erstellt wurden;
--   wie viele Dubletten zusammengeführt wurden;
--   welche wichtigen Felder häufig fehlten;
--   welche Seiten oder Dateien nicht ausgewertet werden konnten.
-
-Erstelle niemals Kontaktdaten oder Vereinsangebote durch Vermutung.
-Datenintegrität hat Vorrang vor Vollständigkeit.
+Die Excel-Datei mit den zwei Tabellenblättern ist das primäre Arbeitsergebnis. Datenintegrität hat Vorrang vor Vollständigkeit.
