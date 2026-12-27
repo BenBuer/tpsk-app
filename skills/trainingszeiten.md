@@ -32,7 +32,7 @@ Erzeuge grundsätzlich eine Zeile pro eindeutig unterscheidbarem Angebot bzw. Te
 | Zuordnung | Aktiv | Sortierung | Kategorie (z.B. Sportart/Abteilung) | Unterkategorie (z.B. Team/Gruppe/Kurs) | Icon | Beschreibung | Titel 1. Kontakt | Name 1. Kontakt | Tel. 1. Kontakt | Tel. (mobil) 1. Kontakt | E-Mail 1. Kontakt | Chat-ID 1. Kontakt | Titel 2. Kontakt | Name 2. Kontakt | Tel. 2. Kontakt | Tel. (mobil) 2. Kontakt | E-Mail 2. Kontakt | Chat-ID 2. Kontakt | Slider-Bild 1 | Slider-Bild 2 | Slider-Bild 3 | Slider-Bild 4 | Slider-Bild 5 | Überschrift Einheiten | _autoId | _created | _lastModified | _user | _deviceId | _userProfile |
 
 Befüllungsregeln:
-- `Zuordnung`: stabile, eindeutige Zuordnungskennung für das Angebot/Team, sofern eine belastbare Kennung aus der Quelle oder eine vom Nutzer freigegebene Generierungsregel vorliegt. Diese Kennung ist der Verknüpfungsschlüssel zum Blatt `Einheiten`.
+- `Zuordnung`: **Pflichtfeld**. Jede Mannschaft/Gruppe/jeder Kurs erhält eine eindeutige Mannschafts-ID (auch wenn die Quelle keine ID veröffentlicht). Wenn keine Quell-ID existiert, generiere eine stabile, eindeutige ID nach einem einheitlichen Schema, z. B. `TPSK-VOLLEYBALL-U16` oder `VEREIN-SPORTART-GRUPPE`; normalisiere Sonderzeichen konsistent und prüfe auf Kollisionen. Verwende dieselbe ID unverändert als Fremdschlüssel in `Einheiten.ID / Zuordnung (Unterkategorie)`. Keine Angebots- oder Einheitenzeile ohne gültige Zuordnungs-ID ausgeben.
 - `Kategorie`: Sportart oder Abteilung.
 - `Unterkategorie`: Team, Gruppe, Kurs oder vergleichbare Untergliederung.
 - `Beschreibung`: relevante Angebotsbeschreibung; bei Bedarf Trainingshinweise in knapper Form.
@@ -49,7 +49,7 @@ Erzeuge grundsätzlich eine Zeile pro einzelner Trainingseinheit bzw. pro eigens
 
 Befüllungsregeln:
 - `ID / Zuordnung (Unterkategorie)` muss auf den passenden Wert aus `Übersicht.Zuordnung` verweisen. Der Verknüpfungsschlüssel muss in beiden Blättern identisch geschrieben sein.
-- `Tag`: Wochentag wie in der Quelle genannt.
+- `Tag`: ausschließlich einer der sieben echten deutschen Wochentage: `Montag`, `Dienstag`, `Mittwoch`, `Donnerstag`, `Freitag`, `Samstag`, `Sonntag`. Übernimm Abkürzungen nur nach eindeutiger Normalisierung (z. B. `Mo.` → `Montag`). Werte wie `täglich`, `nach Vereinbarung`, `Wochenende`, `Ferien`, `variabel`, Datumsangaben oder Uhrzeiten sind keine Wochentage und dürfen niemals in `Tag` stehen. Wenn kein konkreter Wochentag belegbar ist, lasse `Tag` leer und dokumentiere die Angabe in `Hinweise`; wenn die Importvorgabe ausschließlich vollständige Trainingstermine erlaubt, führe den Fall nur im Rechercheprotokoll.
 - `Uhrzeit`: Trainingszeit exakt übernehmen; Zeitspannen nicht in einzelne Uhrzeiten zerlegen.
 - `Straße`, `PLZ`, `Stadt`: nur belegte Adressbestandteile übernehmen.
 - `Ortsbeschreibung`: Halle, Sportstätte, Stadtteil, Eingang, Treffpunkt oder ergänzende Ortsdetails.
@@ -76,7 +76,13 @@ Befüllungsregeln:
 - Telefonnummern und E-Mail-Adressen möglichst originalgetreu übernehmen.
 - Widersprüchliche Angaben nicht stillschweigend vereinheitlichen. Verwende den bestbelegten Wert und dokumentiere den Konflikt im Rechercheprotokoll; wenn nicht auflösbar, lasse das Feld leer.
 - Umlaute und Sonderzeichen erhalten.
-- Vor Export prüfen: exakte Spaltenanzahl und Spaltenreihenfolge, korrekte Verknüpfungsschlüssel, keine unbeabsichtigten Dubletten.
+- Vor Export prüfen: exakte Spaltenanzahl und Spaltenreihenfolge, jede `Übersicht.Zuordnung` ist befüllt und eindeutig, jede `Einheiten.ID / Zuordnung (Unterkategorie)` ist befüllt und verweist auf eine existierende Mannschafts-ID, `Tag` ist leer oder exakt einer der sieben erlaubten Wochentage, keine unbeabsichtigten Dubletten.
+
+## Verbindliche Pflichtprüfungen
+
+- **Mannschafts-ID:** Jede Zeile im Blatt `Übersicht` muss eine nichtleere, eindeutige Mannschafts-ID in `Zuordnung` besitzen. Jede Zeile im Blatt `Einheiten` muss in `ID / Zuordnung (Unterkategorie)` eine dieser IDs referenzieren. Fehlende Quell-IDs werden durch eine reproduzierbare, eindeutige ID erzeugt; die ID darf nicht zufällig bei jedem Export wechseln.
+- **Wochentag:** `Tag` darf ausschließlich `Montag`, `Dienstag`, `Mittwoch`, `Donnerstag`, `Freitag`, `Samstag` oder `Sonntag` enthalten oder leer sein. Andere Angaben gehören in `Hinweise`, nicht in `Tag`.
+- Datensätze, die diese Pflichtprüfungen nicht bestehen, dürfen nicht als valide Importzeilen ausgegeben werden. Liste sie stattdessen im Rechercheprotokoll mit dem Grund der Zurückstellung.
 
 ## Excel-Ausgabe – verpflichtend
 
